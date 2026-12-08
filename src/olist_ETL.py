@@ -102,8 +102,9 @@ def transformar(nombre, df):
         df["anio_mes"] = df["fecha_compra"].dt.strftime("%Y-%m")
     elif nombre == "clientes_actividad":
         df["ticket_medio"] = (df["gasto_total"] / df["n_pedidos"]).round(2)
-    return df.round(2)
-
+    numericas = df.select_dtypes("number").columns
+    df[numericas] = df[numericas].round(2)
+    return df
 
 # ------------------------------------------------------------------ EXPORTAR
 def exportar(nombre, df):
