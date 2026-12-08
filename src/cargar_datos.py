@@ -9,6 +9,9 @@ from sqlalchemy import create_engine, text
 
 from src import config
 
+# use_pure: usa el conector MySQL en Python puro (evita bloqueos de Windows)
+CONNECT_ARGS = {"use_pure": True}
+
 TABLAS = {
     "olist_customers_dataset.csv": "customers",
     "olist_orders_dataset.csv": "orders",
@@ -25,7 +28,7 @@ TABLAS = {
 def crear_base_de_datos():
     """Crea la base de datos si no existe (conectando al servidor sin base)."""
     url_servidor = config.get_db_url().rsplit("/", 1)[0]
-    engine = create_engine(url_servidor)
+    engine = create_engine(url_servidor, connect_args=CONNECT_ARGS)
     with engine.begin() as conn:
         conn.execute(text(
             f"CREATE DATABASE IF NOT EXISTS {config.DB_NAME} CHARACTER SET utf8mb4"
@@ -43,7 +46,7 @@ def main():
 
     try:
         crear_base_de_datos()
-        engine = create_engine(config.get_db_url())
+        engine = create_engine(config.get_db_url(), connect_args=CONNECT_ARGS)
     except Exception as e:
         print(f"❌ No se pudo conectar a MySQL. Revisa el .env\n   {e}")
         sys.exit(1)
